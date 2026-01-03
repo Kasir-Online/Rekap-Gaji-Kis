@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Laporan Gaji PT KIS</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF8C00">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+body{margin:0;font-family:Arial;background:#FFF8DC}
+h1,h3{text-align:center;margin:8px 0}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#FF8C00,#ffb347);
+  color:#fff;
+  padding:20px 40px;   /* Lebih tebal & lebar */
+  font-weight:900;
+  border-radius:999px;
+  margin:20px auto;    /* Jarak atas-bawah lebih lega */
+  text-align:center;
+  display:block;       /* pastikan bisa pakai width penuh */
+  width:auto;          /* agar mengikuti padding dan teks */
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 8px 18px rgba(0,0,0,.35);
+}
+
+header h1{
+  margin:0;
+  font-size:24px;      /* lebih besar dan proporsional */
+  line-height:1.2;
+}
+@media (max-width:600px){
+  header{
+    padding:10px 18px;
+  }
+}
+header h1{
+  margin:0;
+  font-size:18px;   /* 🔽 dari besar jadi proporsional */
+  line-height:1.2;
+}
+
+/* MENU PIL 3D */
+.menu{
+  display:flex;
+  gap:10px;
+  padding:10px;
+  justify-content:center;
+  margin:10px;
+  background:#FFF8DC;
+  border-radius:18px;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.9),0 6px 12px rgba(0,0,0,.12);
+}
+.menu button{
+  border:none;
+  padding:10px 18px;
+  border-radius:999px;
+  background:linear-gradient(145deg,#98FB98,#90EE90);
+  color:#145214;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 0 #5fae5f,0 8px 14px rgba(0,0,0,.25);
+  transition:.12s;
+}
+.menu button:hover{background:linear-gradient(145deg,#FFB347,#FF8C00);color:#fff}
+.menu button:active{transform:translateY(4px);box-shadow:0 1px 0 #5fae5f,0 3px 6px rgba(0,0,0,.2)}
+.menu button.aktif{
+  background:linear-gradient(145deg,#FF8C00,#ff6a00);
+  color:#fff;
+  box-shadow:0 3px 0 #cc5a00,0 6px 12px rgba(0,0,0,.3);
+}
+
+/* KONTEN */
+.konten{display:none;padding:12px}
+.konten.aktif{display:block}
+
+/* BOX */
+.box{
+  background:#FFF8DC;
+  padding:12px;
+  border-radius:22px;
+  margin-bottom:10px;
+  box-shadow:0 4px 0 #e0d3b8,0 10px 22px rgba(0,0,0,0.25);
+}
+
+/* FORM */
+input,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box}
+input{
+  border:none;
+  border-radius:18px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,0.15),0 3px 0 #e5e5e5;
+}
+button{
+  border:none;
+  border-radius:22px;
+  background:#FF8C00;
+  color:#fff;
+  font-weight:800;
+  box-shadow:0 4px 0 #cc7000,0 10px 22px rgba(0,0,0,0.3);
+}
+button.edit{background:#90EE90;color:#000}
+button.hapus{background:#ff6b6b}
+
+/* TABLE – MUNGIL */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 4px 0 #e0d3b8,0 10px 22px rgba(0,0,0,0.25);
+}
+th,td{
+  border:1px solid #bbb;
+  padding:4px 6px;
+  font-size:12px;
+  line-height:1.2;
+  text-align:center;
+  vertical-align:middle;
+}
+th{background:#FF8C00;color:#fff}
+.total{background:#98FB98;font-weight:900}
+
+/* tanggal rapi */
+#rekapan td:first-child{white-space:nowrap}
+
+/* tombol aksi kecil */
+.aksi button{
+  padding:3px 6px;
+  font-size:11px;
+  border-radius:999px;
+}
+
+/* PRINT */
+@media print{
+  body{background:#fff!important;color:#000!important;font-size:11pt}
+  h1,h3{color:#000!important;font-weight:900}
+  table{border:2px solid #000!important}
+  th{background:#000!important;color:#fff!important}
+  td{border:1px solid #000!important}
+  button,.menu,.aksi{display:none!important}
+  *{box-shadow:none!important;border-radius:0!important}
+}
+@page{
+  size:A4;
+  margin:12mm 10mm; /* 🔴 bikin konten tidak melebar */
+}
+@media print{
+  *{
+    color:#000 !important;
+    background:#fff !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+}
+@media print{
+  th{
+    background:#e0e0e0 !important;
+    color:#000 !important;
+    font-weight:900;
+  }
+}
+/* RAPATKAN & SEJAJARKAN ISI TABEL REKAPAN */
+#rekapan th,
+#rekapan td{
+  vertical-align: middle !important;
+  line-height: 1.2 !important;
+}
+
+/* KHUSUS NOMINAL BIAR TENGAH SEMPURNA */
+#rekapan td:nth-child(5){
+  white-space: nowrap;
+}
+.rekap-bulanan td.kanan{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+
+.aksi-mini button{
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+.aksi-mini .hapus{
+  background:#ff6b6b;
+  color:#fff;
+}
+
+/* tombol tidak ikut print */
+@media print{
+  .aksi-mini{display:none!important}
+}
+/* kolom kanan rapi */
+.td-nominal{
+  text-align:right;
+  padding:6px 8px;
+}
+
+/* angka sejajar dengan baris lain */
+.td-nominal .nilai{
+  font-weight:700;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+/* tombol di BARIS SENDIRI */
+.aksi-bawah{
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+  margin-top:4px;
+}
+
+/* tombol kecil & imut */
+.aksi-bawah button{
+  font-size:10px;
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+/* print bersih */
+@media print{
+  .aksi-bawah{display:none!important}
+}
+@media print {
+  body { background:#fff; color:#000; font-size:11pt; }
+  h1,h3 { color:#000; font-weight:900; }
+  table { border:2px solid #000; }
+  th { background:#000; color:#fff; }
+  td { border:1px solid #000; }
+  
+  /* Sembunyikan elemen yang tidak perlu dicetak */
+  input, button, .menu, .aksi, #box-tarif {
+    display: none !important;
+  }
+
+  /* Hilangkan shadow dan border-radius */
+  * { box-shadow:none!important; border-radius:0!important; }
+}
+header {
+  display: flex;
+  align-items: center; /* vertikal sejajar */
+  gap:12px;            /* jarak logo & text */
+  background: linear-gradient(135deg,#FF8C00,#ffb347);
+  color:#fff;
+  padding:14px 20px;
+  font-weight:900;
+  border-radius:999px;
+  margin:20px auto;
+  width:fit-content;
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 8px 18px rgba(0,0,0,.35);
+}
+
+.logo-kis {
+  height:50px;
+  width:auto;
+}
+
+.header-text h1 {
+  margin:0;
+  font-size:24px;
+  line-height:1.2;
+}
+
+.tanggal-header {
+  font-size:12px;
+  opacity:.9;
+  margin-top:2px;
+}
+
+/* Responsive */
+@media (max-width:600px){
+  header {
+    flex-direction: column;
+    align-items: center;
+    text-align:center;
+    padding:10px 18px;
+  }
+  .logo-kis { height:40px; }
+}
+
+/* PRINT */
+@media print {
+  .logo-kis { display:inline-block; }
+  header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-radius:0;
+    box-shadow:none;
+    background:none; /* optional biar PDF bersih */
+    color:#000;
+  }
+}
+/* HEADER FIX ABSOLUT */
+.header-bar{
+  display:grid;
+  grid-template-columns:56px 1fr;
+  grid-template-rows:1fr auto;
+
+  height:96px;                 /* 🔒 KUNCI TINGGI */
+  padding:12px 16px;
+
+  background:linear-gradient(135deg,#FF8C00,#ffb347);
+  border-radius:14px;
+  color:#fff;
+
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,.6),
+    0 6px 14px rgba(0,0,0,.35);
+}
+
+/* LOGO */
+.logo-kis{
+  grid-row:1 / span 2;
+  align-self:center;           /* 🔒 CENTER PAKSA */
+  height:56px;
+}
+
+/* JUDUL */
+.judul-header{
+  margin:0;                    /* 🔥 WAJIB */
+  align-self:center;           /* 🔥 INI KUNCINYA */
+  text-align:center;
+  font-size:20px;
+  font-weight:900;
+  line-height:1;               /* 🔒 HILANGKAN OFFSET */
+}
+
+/* TANGGAL */
+.tanggal-header{
+  grid-column:2;
+  align-self:end;
+  font-size:12px;
+  opacity:.9;
+  text-align:right;
+}
+
+/* MOBILE */
+@media (max-width:600px){
+  .header-bar{
+    height:auto;
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto auto;
+    text-align:center;
+  }
+  .logo-kis{margin:auto}
+  .tanggal-header{text-align:center}
+}
+
+/* PRINT */
+@media print{
+  .header-bar{
+    background:#fff;
+    color:#000;
+    box-shadow:none;
+  }
+}
+header{
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.menu{
+  position: sticky;
+  top: 90px;        /* sesuaikan tinggi header */
+  z-index: 90;
+}
+@page{
+  size: A4;
+  margin: 15mm;
+}
+
+@media print{
+  body{
+    font-size:14pt !important;     /* 🔴 teks utama BESAR */
+    color:#000 !important;
+  }
+
+  h1{
+    font-size:20pt !important;
+    margin-bottom:6mm;
+  }
+
+  h3{
+    font-size:15pt !important;
+    margin:6mm 0 4mm;
+  }
+
+  table{
+    width:100% !important;
+    border-collapse:collapse !important;
+    font-size:13pt !important;     /* 🔴 teks tabel BESAR */
+  }
+
+  th{
+    font-size:13pt !important;
+    padding:8px 10px !important;
+    border:2px solid #000 !important;  /* 🔴 border tebal */
+    background:#e6e6e6 !important;
+    color:#000 !important;
+  }
+
+  td{
+    font-size:13pt !important;
+    padding:7px 10px !important;
+    border:2px solid #000 !important;  /* 🔴 border tebal */
+  }
+
+  /* sembunyikan tombol & menu */
+  button,.menu,.aksi,.aksi-bawah{
+    display:none !important;
+  }
+
+  /* hilangkan efek layar */
+  *{
+    box-shadow:none !important;
+    border-radius:0 !important;
+  }
+}
+@media print{
+  /* NAIKKAN LOGO SAAT PRINT */
+  .logo-kis{
+    position: relative !important;
+    top: -6mm !important;   /* 🔼 naikkan logo */
+  }
+}
+/* =============================== */
+/* SUPER 3D DEPTH EFFECT (CSS ONLY) */
+/* =============================== */
+
+/* base box jadi lebih tebal */
+.box{
+  position: relative;
+  background: #FFF8DC;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 6px 0 #e0d3b8,          /* lapisan 1 */
+    0 12px 0 #cdbf9f,         /* lapisan 2 */
+    0 20px 30px rgba(0,0,0,.35); /* bayangan bawah */
+}
+
+/* lapisan bevel atas (kesan timbul) */
+.box::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255,255,255,.55),
+      rgba(255,255,255,.05)
+    );
+  pointer-events:none;
+}
+
+/* lapisan inner shadow (kedalaman) */
+.box::after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border-radius:inherit;
+  box-shadow:
+    inset 0 3px 6px rgba(0,0,0,.25),
+    inset 0 -2px 4px rgba(255,255,255,.4);
+  pointer-events:none;
+}
+
+/* isi tetap di atas */
+.box > *{
+  position:relative;
+  z-index:2;
+}
+
+/* efek tekan (realistis) */
+.box:active{
+  transform: translateY(4px);
+  box-shadow:
+    0 3px 0 #cdbf9f,
+    0 8px 16px rgba(0,0,0,.3);
+}
+
+/* tombol ikut lebih 3D */
+button{
+  box-shadow:
+    0 3px 0 #cc7000,
+    0 6px 14px rgba(0,0,0,.35);
+}
+
+/* tombol ditekan */
+button:active{
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #cc7000,
+    0 3px 8px rgba(0,0,0,.3);
+}
+
+/* MATIKAN SEMUA EFEK SAAT PRINT */
+@media print{
+  .box{
+    box-shadow:none !important;
+  }
+  .box::before,
+  .box::after{
+    display:none !important;
+  }
+}
+/* =============================== */
+/* 3D TEGAS – REKAPAN ONLY         */
+/* =============================== */
+
+#rekapan h3{
+  background:#FF8C00;
+  color:#fff;
+  padding:8px 18px;
+  border-radius:12px;
+  font-weight:900;
+  text-align:center;
+  margin:14px auto 8px;
+  box-shadow:
+    0 4px 0 #c45f00,
+    0 8px 14px rgba(0,0,0,.35);
+}
+
+/* PANEL REKAPAN */
+#rekapan table{
+  background:#fff;
+  border-radius:18px;
+  box-shadow:
+    0 5px 0 #d0c4aa,
+    0 12px 26px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+
+/* HEADER TABEL TEGAS */
+#rekapan th{
+  background:#FF8C00 !important;
+  color:#fff !important;
+  font-weight:900;
+  border-bottom:3px solid #c45f00;
+}
+
+/* BARIS */
+#rekapan td{
+  background:#fff;
+}
+
+/* REKAPAN BULANAN LEBIH BERAT */
+.rekap-bulanan{
+  background:#FFF8DC;
+  box-shadow:
+    0 8px 0 #d0c4aa,
+    0 18px 32px rgba(0,0,0,.4);
+}
+
+/* BARIS BERSIH PALING MENONJOL */
+.rekap-bulanan .bersih th,
+.rekap-bulanan .bersih td{
+  background:#98FB98;
+  font-weight:900;
+  border-top:3px solid #5fae5f;
+}
+
+/* PRINT = FLAT */
+@media print{
+  #rekapan h3,
+  #rekapan table{
+    box-shadow:none!important;
+    border-radius:0!important;
+  }
+}
+/* =============================== */
+/* FIX MANTUL BUTTON REKAPAN       */
+/* =============================== */
+
+#rekapan button{
+  box-shadow:
+    0 4px 0 #cc7000,
+    0 10px 22px rgba(0,0,0,.35);
+  transition:transform .08s, box-shadow .08s;
+}
+
+#rekapan button:active{
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #cc7000,
+    0 4px 10px rgba(0,0,0,.3);
+}
+/* =============================== */
+/* SELECTED ROW (KUNCI KUNING)     */
+/* =============================== */
+
+#rekapan tbody tr{
+  transition: background .15s, box-shadow .15s;
+  cursor:pointer;
+}
+
+/* saat dipilih */
+#rekapan tbody tr.selected{
+  background: linear-gradient(135deg,#ffe066,#ffd43b);
+  box-shadow:
+    inset 0 0 0 2px #f1c40f,
+    0 6px 14px rgba(0,0,0,.25);
+  font-weight:700;
+}
+
+/* biar teks tetap jelas */
+#rekapan tbody tr.selected td{
+  color:#000;
+}
+/* =============================== */
+/* FIX SELECTED ROW (KUNCI WARNA)  */
+/* =============================== */
+
+#rekapan tbody tr{
+  cursor:pointer;
+}
+
+/* WARNA DIKUNCI */
+#rekapan tbody tr.selected,
+#rekapan tbody tr.selected td{
+  background: linear-gradient(135deg,#ffeb3b,#ffd000) !important;
+  color:#000 !important;
+}
+
+/* efek timbul */
+#rekapan tbody tr.selected{
+  box-shadow:
+    inset 0 0 0 2px #e6b800,
+    0 6px 14px rgba(0,0,0,.25);
+  font-weight:700;
+}
+.watermark-header{
+  position: absolute;
+  bottom: 2px;      /* geser ke atas/bawah sesuai selera */
+  right: 50px;       /* geser 20px dari kanan, bisa ubah sesuai kebutuhan */
+  left: auto;        /* pastikan left auto supaya right berlaku */
+  text-align: right; /* rata kanan sesuai tanggal */
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: rgba(255,255,255,.75);
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 1px 1px rgba(0,0,0,.45);
+}
+.tanggal-header{
+  font-size:15px;
+  font-weight:700;
+  margin-top:-18px;
+
+  color:#fff;
+  animation: warnaTegas 3s linear infinite;
+}
+
+/* PUTIH → BIRU → UNGU (TEGAS, TANPA SHADOW) */
+@keyframes warnaTegas{
+  0%{
+    color:#ffffff;   /* PUTIH */
+  }
+  33%{
+    color:#007bff;   /* BIRU TEGAS */
+  }
+  66%{
+    color:#7f00ff;   /* UNGU TEGAS */
+  }
+  100%{
+    color:#ffffff;
+  }
+}
+.tanggal-header{
+  text-transform: uppercase; /* 🔒 JADI KAPITAL SEMUA */
+}
+.info-storage{
+  text-align:center;
+  font-size:15px;
+  font-weight:600;
+  color:#5a4a00;                 /* teks kuning tua */
+
+  margin:6px 12px 10px;
+  padding:8px 12px;
+
+  background:rgba(255, 235, 59, 0.35); /* 🟡 kuning pudar */
+  border:1px solid rgba(255, 193, 7, 0.6);
+  border-radius:10px;
+
+  opacity:.95;
+}
+@media print {
+  .info-storage,
+  .watermark-header {
+    display: none !important;
+  }
+}
+@media print {
+  header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;   /* vertikal sejajar logo & judul */
+    justify-content: flex-start !important;
+    padding: 0 !important;            /* hilangkan padding */
+    gap: 12mm !important;             /* jarak logo ke judul */
+    background: none !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .logo-kis {
+    height: 90px !important;          /* besar logo saat print */
+    width: auto !important;
+    margin-left: 0 !important;        /* langsung dari tepi kiri */
+    margin-bottom: 0 !important;
+  }
+
+  .judul-header {
+    font-size: 20pt !important;
+    line-height: 1.2 !important;
+  }
+
+  /* sembunyikan elemen yang tidak perlu dicetak */
+  .info-storage,
+  .watermark-header,
+  .menu,
+  button,
+  .aksi,
+  .aksi-bawah {
+    display: none !important;
+  }
+}
+@media print {
+  .logo-kis {
+    height: 90px !important;
+    width: auto !important;
+    margin-left: 0 !important;
+    margin-bottom: 0 !important;
+    transform: translateY(4mm) !important; /* geser logo ke bawah sedikit */
+  }
+}
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm; /* margin tipis untuk memaksimalkan ruang */
+  }
+
+  /* HEADER FULL WIDTH */
+  header {
+    display: flex !important;
+    align-items: center;
+    justify-content: center; /* Judul tetap di tengah */
+    position: relative;
+    background: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0;
+    margin-bottom: 2mm;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Logo kiri */
+  .logo-kis {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 60px !important; /* besar */
+    width: auto;
+    margin: 0;
+  }
+
+  /* Judul tengah */
+  .judul-header {
+    font-size: 22pt !important; /* besar */
+    font-weight: 900;
+    text-align: center;
+    margin: 0;
+    line-height: 1 !important;   /* rapat vertikal */
+    width: 100%;
+  }
+
+  /* Tanggal tidak dicetak */
+  .tanggal-header {
+    display: none !important;
+  }
+
+  /* TABEL FULL WIDTH, RAPI */
+  table {
+    width: 100% !important; 
+    border-collapse: collapse !important;
+    font-size: 9pt !important;  /* pas untuk A4 */
+    margin: 0 !important;       /* rapat ke judul */
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid #000 !important;
+    padding: 2px 4px !important; 
+    text-align: center;
+  }
+
+  th {
+    font-weight: 900;
+    background: #e6e6e6 !important;
+  }
+
+  /* TOTAL / FOOTER */
+  #rekapan table, #rekapan td {
+    font-size: 9pt !important;
+    padding: 2px 4px !important;
+  }
+
+  /* Sembunyikan semua elemen tidak perlu */
+  button, .menu, .aksi, .aksi-bawah, .chat-wa-wrapper, .info-storage, .box {
+    display: none !important;
+  }
+
+  /* Hilangkan efek visual */
+  * {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
+.keterangan-tarif {
+  font-size: 13px;          /* ukuran teks */
+  font-style: italic;       /* italic biar beda */
+  color: #333;              /* teks gelap tapi lembut */
+  text-align: center;       /* rata tengah */
+  margin-top: -0px;          /* jarak rapat ke hr */
+}
+
+/* Tampilkan juga saat print */
+@media print {
+  .keterangan-tarif {
+    display: block !important;
+    font-size: 15pt !important;
+    font-style: italic !important;
+    color: #000 !important;
+  }
+}
+.judul-header{
+  line-height:1.25;     /* 🔥 tidak mepet */
+  padding:4px 0;        /* 🔥 jarak atas–bawah lembut */
+}
+
+.sub-judul{
+  display:block;
+  font-size:0.85em;
+  margin-top:2px;       /* 🔥 jarak kecil tapi ada napas */
+}
+</style>
+</head>
+
+<body>
+
+<header class="header-bar">
+ <img
+  src="https://raw.githubusercontent.com/Kasir-Online/logo-kis-3D/refs/heads/main/logo.png?v=20260102"
+  alt="Logo PT KIS"
+  class="logo-kis"
+/>
+
+<h1 class="judul-header">
+  LAPORAN GAJI HARIAN<br>
+  <span class="sub-judul">PT KIS</span>
+</h1>
+
+  <div class="tanggal-header" id="tglHeader"></div>
+  <div class="watermark-header">©Copyright Imron Dispatch</div>
+</header>
+<div class="box" id="box-tarif" style="max-width:300px;margin:10px auto;">
+  <input type="number" id="tarifJam" placeholder="Gaji per jam">
+<button onclick="simpanTarif()">Simpan Tarif Gaji</button>
+
+<div class="keterangan-tarif" id="infoTarif">
+  Tarif saat ini: Rp 29.300
+</div>
+
+<hr style="border:none;border-top:1px dashed #ccc;margin:10px 0">
+
+<div class="keterangan-tarif">
+ 👆 Ubah Tarif Ketika Ada Kenaikan Gaji 👆
+</div>
+</div>
+
+<div class="menu">
+  <button class="aktif" onclick="bukaTab('input',this)">Input</button>
+  <button onclick="bukaTab('potongan',this)">Potongan</button>
+  <button onclick="bukaTab('rekapan',this)">Rekapan</button>
+</div>
+
+<div id="input" class="konten aktif">
+  <div class="box">
+    <input type="date" id="tanggal">
+    <input type="number" id="jam" placeholder="Jam kerja">
+    <input type="number" id="lembur" placeholder="Lembur">
+    <button onclick="simpan()">Simpan</button>
+  </div>
+</div>
+
+<div id="potongan" class="konten">
+  <div class="box">
+    <input type="number" id="bpjs" placeholder="BPJS">
+    <input type="number" id="kasbon" placeholder="Kasbon">
+    <button onclick="simpanPotongan()">Simpan Potongan</button>
+  </div>
+</div>
+<div id="rekapan" class="konten">
+
+  <div class="info-storage">
+    Penyimpanan local storage, jangan hapus data browser anda.
+  </div>
+
+  <h3>Rekapan Harian</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Hari</th>
+        <th>Jam</th>
+        <th>Lembur</th>
+        <th>Jumlah</th>
+        <th class="aksi">Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="data"></tbody>
+  </table>
+
+  <h3>Rekapan Bulanan</h3>
+  <table class="rekap-bulanan">
+    <tr>
+  <th>Jumlah Jam Normal</th>
+  <td id="totalJamNormal">0</td>
+</tr>
+
+<tr>
+  <th>Jumlah Jam Lembur</th>
+  <td id="totalJamLembur">0</td>
+</tr>
+
+<tr class="total">
+  <th>Total Jam</th>
+  <td id="totalJam">0</td>
+</tr>
+    <tr>
+      <th>Total Gaji</th>
+      <td id="totalGaji">Rp 0</td>
+    </tr>
+
+    <tr>
+      <th>BPJS</th>
+      <td class="td-nominal">
+        <div class="nilai" id="totalBpjs">Rp 0</div>
+        <div class="aksi-bawah">
+          <button onclick="editPotongan('bpjs')">Edit</button>
+          <button class="hapus" onclick="hapusPotongan('bpjs')">Hapus</button>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <th>Kasbon</th>
+      <td class="td-nominal">
+        <div class="nilai" id="totalKasbon">Rp 0</div>
+        <div class="aksi-bawah">
+          <button onclick="editPotongan('kasbon')">Edit</button>
+          <button class="hapus" onclick="hapusPotongan('kasbon')">Hapus</button>
+        </div>
+      </td>
+    </tr>
+
+    <tr class="bersih">
+      <th>Sisa Bersih</th>
+      <td id="gajiBersih">Rp 0</td>
+    </tr>
+  </table>
+
+  <br>
+
+  <div style="
+    display:flex;
+    gap:10px;
+    padding:0 12px;
+    margin:12px 0;
+  ">
+    <button
+      onclick="window.print()"
+      style="
+        flex:1;
+        font-size:14px;
+        padding:10px;
+      "
+    >
+      Print / PDF
+    </button>
+
+    <button
+      onclick="resetSemua()"
+      style="
+        flex:1;
+        background:#ff4d4d;
+        font-size:14px;
+        padding:10px;
+      "
+    >
+      Reset Semua Data
+    </button>
+  </div>
+
+</div> <!-- 🔴 PENUTUP #rekapan (INI YANG TADI KURANG) -->
+
+</div>
+
+<script>
+let tarif = Number(localStorage.getItem("tarifJam")) || 29300;
+let data=JSON.parse(localStorage.getItem("gaji"))||[];
+let potongan=JSON.parse(localStorage.getItem("potongan"))||{};
+let editIndex=-1;
+function tampilkanTarif(){
+  const info = document.getElementById("infoTarif");
+  if(info){
+    info.innerText = "Tarif saat ini: " + rupiah(tarif);
+  }
+}
+
+function bukaTab(id, btn) {
+  // sembunyikan semua konten
+  document.querySelectorAll(".konten").forEach(k => k.classList.remove("aktif"));
+  document.querySelectorAll(".menu button").forEach(b => b.classList.remove("aktif"));
+
+  // tampilkan konten yang dipilih
+  document.getElementById(id).classList.add("aktif");
+  btn.classList.add("aktif");
+
+  // tampilkan box tarif HANYA di tab input
+  const boxTarif = document.getElementById("box-tarif");
+  if (id === "input") {
+    boxTarif.style.display = "block";
+  } else {
+    boxTarif.style.display = "none";
+  }
+}
+
+const rupiah=n=>"Rp "+(n||0).toLocaleString("id-ID");
+
+/* TANGGAL 28/12/2025 */
+function formatTanggalID(t){
+  return new Date(t).toLocaleDateString("id-ID");
+}
+
+function simpan(){
+  if(!tanggal.value) return alert("Tanggal wajib diisi");
+
+  const j = +jam.value || 0;
+  const l = +lembur.value || 0;
+
+  const item = {
+    t: tanggal.value,
+    j,
+    l,
+    jumlah: (j + l) * tarif
+  };
+
+  editIndex >= 0 ? data[editIndex] = item : data.push(item);
+  editIndex = -1;
+
+  localStorage.setItem("gaji", JSON.stringify(data));
+
+  jam.value = "";
+  lembur.value = "";
+
+  render();
+  bukaTab("rekapan", document.querySelectorAll(".menu button")[2]);
+}
+function kosong(v){
+  return v ? v : "";
+}
+function hariID(t){
+  return new Date(t).toLocaleDateString("id-ID",{weekday:"long"});
+}
+
+function simpanPotongan(){
+  // ambil data lama dulu
+  let lama = JSON.parse(localStorage.getItem("potongan")) || {};
+
+  // update isinya, JANGAN ditimpa
+  lama.bpjs   = Number(bpjs.value || lama.bpjs || 0);
+  lama.kasbon = Number(kasbon.value || lama.kasbon || 0);
+
+  // simpan kembali
+  potongan = lama;
+  localStorage.setItem("potongan", JSON.stringify(potongan));
+
+  bpjs.value = "";
+  kasbon.value = "";
+
+  render();
+  bukaTab("rekapan", document.querySelector(".menu button:last-child"));
+}
+
+function render(){
+  let total = 0;
+  let jamNormal = 0;
+  let jamLembur = 0;
+
+  const tbody = document.getElementById("data");
+  tbody.innerHTML = "";
+
+  // sort + simpan index asli
+  const sortedData = data
+    .map((d, i) => ({ ...d, _i: i }))
+    .sort((a, b) => new Date(a.t) - new Date(b.t));
+
+  sortedData.forEach(d=>{
+    total += d.jumlah;
+    jamNormal += d.j || 0;
+    jamLembur += d.l || 0;
+
+    tbody.innerHTML += `
+    <tr onclick="pilihBaris(this)">
+      <td>${formatTanggalID(d.t)}</td>
+      <td>${hariID(d.t)}</td>
+      <td>${kosong(d.j)}</td>
+      <td>${kosong(d.l)}</td>
+      <td>${rupiah(d.jumlah)}</td>
+      <td class="aksi">
+        <button class="edit"
+          onclick="event.stopPropagation();edit(${d._i})">Edit</button>
+        <button class="hapus"
+          onclick="event.stopPropagation();hapus(${d._i})">Hapus</button>
+      </td>
+    </tr>`;
+  });
+
+  // 🔥 TOTAL JAM
+  const totalJam = jamNormal + jamLembur;
+
+  // tampilkan ke UI
+  totalGaji.innerText = rupiah(total);
+  totalBpjs.innerText = rupiah(potongan.bpjs || 0);
+  totalKasbon.innerText = rupiah(potongan.kasbon || 0);
+  gajiBersih.innerText = rupiah(
+    total - (potongan.bpjs || 0) - (potongan.kasbon || 0)
+  );
+
+  document.getElementById("totalJamNormal").innerText = jamNormal;
+  document.getElementById("totalJamLembur").innerText = jamLembur;
+  document.getElementById("totalJam").innerText = totalJam;
+
+  tampilkanTarif();
+}
+
+function edit(i){
+  const d=data[i];
+  tanggal.value=d.t;jam.value=d.j;lembur.value=d.l;
+  editIndex=i;bukaTab("input",document.querySelector(".menu button"));
+}
+function hapus(i){
+  if(confirm("Hapus data?")){
+    data.splice(i,1);
+    localStorage.setItem("gaji",JSON.stringify(data));
+    render();
+  }
+}
+render();
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function editPotongan(jenis){
+  bukaTab("potongan", document.querySelector(".menu button:nth-child(2)"));
+  if(jenis==="bpjs")   bpjs.value = potongan.bpjs || "";
+  if(jenis==="kasbon") kasbon.value = potongan.kasbon || "";
+}
+
+function hapusPotongan(jenis){
+  if(!confirm("Hapus "+jenis.toUpperCase()+"?")) return;
+  potongan[jenis]=0;
+  localStorage.setItem("potongan",JSON.stringify(potongan));
+  render();
+}
+function simpanTarif(){
+  const t = Number(tarifJam.value);
+  if(!t || t<=0) return alert("Tarif tidak valid");
+
+  tarif = t;
+  localStorage.setItem("tarifJam", tarif);
+  tarifJam.value = "";
+
+  tampilkanTarif(); // ✅ INI YANG PENTING
+
+  alert("Tarif gaji per jam berhasil diubah");
+}
+document.getElementById("tglHeader").innerText =
+  new Date().toLocaleDateString("id-ID",{
+    weekday:"long",
+    day:"2-digit",
+    month:"2-digit",
+    year:"numeric"
+  });
+  function resetSemua(){
+  if(!confirm("Yakin reset SEMUA data?\n\n• Gaji harian\n• Potongan\n• Tarif per jam")) return;
+
+  localStorage.removeItem("gaji");
+  localStorage.removeItem("potongan");
+  localStorage.removeItem("tarifJam");
+
+  data = [];
+  potongan = {};
+  tarif = 29300; // default lagi
+
+  render();
+  alert("Semua data berhasil direset");
+}
+const inputTanggal = document.getElementById("tanggal");
+const today = new Date().toISOString().split("T")[0];
+
+// Ambil tanggal tersimpan
+let savedTanggal = localStorage.getItem("tanggalAktif");
+
+// Jika tanggal tersimpan sama dengan hari ini, pakai savedTanggal
+// Jika tidak, pakai hari ini
+if (savedTanggal === today) {
+  inputTanggal.value = savedTanggal;
+} else {
+  inputTanggal.value = today;
+  localStorage.setItem("tanggalAktif", today); // update ke hari ini
+}
+
+// Simpan setiap kali tanggal berubah
+inputTanggal.addEventListener("change", () => {
+  localStorage.setItem("tanggalAktif", inputTanggal.value);
+});
+function pilihBaris(row){
+  document
+    .querySelectorAll("#rekapan tbody tr")
+    .forEach(r => r.classList.remove("selected"));
+
+  row.classList.add("selected");
+}
+
+</script>
+<!-- CHAT WHATSAPP (hanya tampil di menu Input) -->
+<div id="chat-wa-wrapper" style="display:flex;position:fixed;bottom:30px;right:20px;align-items:center;gap:8px;z-index:9999;">
+<div class="chat-wa-text-wrapper">
+  <div class="chat-wa-text">
+    Hubungi Developer<br>
+    Ketika Ada Kendala Aplikasi
+  </div>
+  <div class="chat-wa-subtext">
+    Sertakan Screenshoot Aplikasi
+  </div>
+</div>
+  <a href="https://wa.me/6283804118763" target="_blank" class="chat-wa-button">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="Chat WA">
+  </a>
+</div>
+
+<style>
+/* Tombol WA */
+.chat-wa-button{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#25D366;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,0.25);
+  cursor:pointer;
+  transition: transform 0.2s;
+}
+
+.chat-wa-button:hover{
+  transform: scale(1.2);
+}
+
+.chat-wa-button img{
+  width:24px;
+  height:24px;
+  animation: blinkLogo 1s linear infinite;
+}
+
+/* Animasi kedap-kedip logo WA */
+@keyframes blinkLogo{
+  0%, 50%, 100% { opacity:1; }
+  25%, 75% { opacity:0; }
+}
+
+/* Teks normal */
+.chat-wa-text-wrapper{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* teks rata kiri */
+  gap: 2px;                /* jarak antar teks */
+}
+
+.chat-wa-text{
+  font-size: 13px;
+  color: #000;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.chat-wa-subtext{
+  font-size: 13px;
+  color: #333;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.2;
+}
+</style>
+
+<script>
+// kontrol tampil/hide chat WA berdasarkan tab
+function updateChatWaVisibility(tabId){
+  const chat = document.getElementById("chat-wa-wrapper");
+  chat.style.display = tabId === "input" ? "flex" : "none";
+}
+
+// override fungsi bukaTab agar WA ikut hide/show
+const originalBukaTab = window.bukaTab;
+window.bukaTab = function(id, btn){
+  originalBukaTab(id, btn);
+  updateChatWaVisibility(id);
+};
+
+// tampilkan WA saat halaman load (default Input)
+updateChatWaVisibility("input");
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
